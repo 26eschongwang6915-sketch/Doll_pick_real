@@ -129,7 +129,8 @@ function update() {
         }
         if (best) {
           claw.grab = best;
-          claw.slip = Math.random() < 0.7;
+          // 놓치는 확률 65%
+          claw.slip = Math.random() < 0.65;
           claw.sy = claw.y - (50 + Math.random() * 90);
         }
         setTimeout(() => { if (claw.st === 2) claw.st = 3; }, 200);
@@ -206,8 +207,9 @@ window.ontouchend = stop;
 mbEl.onclick = () => {
   if (!openState) {
     openState = true;
+    // 꽝 40%, 15열매 25%, 20열매 18%, 25열매 15%, 50열매 2%
     let r = Math.random() * 100;
-    let w = r < 50 ? 0 : r < 75 ? 15 : r < 90 ? 20 : r < 98 ? 25 : 50;
+    let w = r < 40 ? 0 : r < 65 ? 15 : r < 83 ? 20 : r < 98 ? 25 : 50;
     if (w === 0) { ciEl.textContent = '💨'; mtEl.textContent = '꽝!'; mdEl.textContent = '다음 기회에!'; }
     else { ciEl.textContent = '🍒'; mtEl.textContent = w + ' 열매 당첨!'; mdEl.textContent = w + ' 열매를 얻었습니다.'; addF(w); }
     mbEl.textContent = '확인';
