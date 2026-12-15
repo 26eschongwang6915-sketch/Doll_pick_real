@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>회색 캡슐 뽑기 게임</title>
+<style>
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+    background: #1e2430;
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+  .arcade-cabinet {
+    width: 100%;
+    max-width: 400px;
+    background: #ff5e7e;
+    border-radius: 24px;
+    padding: 16px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.5), inset 0 4px 10px rgba(255,255,255,0.4);
+    border: 4px solid #d9385a;
+  }
+  .header {
+    background: #2b303a;
+    border-radius: 14px;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    border: 3px solid #181b20;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.6);
+  }
+  .header-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #ffd166;
+    letter-spacing: 0.5px;
+  }
+  .fruit-display {
+    font-size: 20px;
+    font-weight: 900;
+    color: #06d6a0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .fruit-change {
+    font-size: 14px;
+    font-weight: bold;
+    opacity: 0;
+    transition: opacity 0.3s, transform 0.3s;
+  }
+  .fruit-change.show {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+  .glass-box {
+    position: relative;
+    width: 100%;
+    height: 360px;
+    background: linear-gradient(180deg, #dff6ff 0%, #a5d8ff 100%);
+    border-radius: 16px;
+    border: 5px solid #2b303a;
+    overflow: hidden;
+    box-shadow: inset 0 0 25px rgba(255,255,255,0.7);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .controls {
+    margin-top: 16px;
+    background: #2b303a;
+    border-radius: 18px;
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 3px solid #181b20;
+  }
+  /* 조이스틱 스타일 */
+  .joystick-base {
+    width: 96px;
+    height: 96px;
+    background: radial-gradient(circle, #495057 0%, #212529 100%);
+    border-radius: 50%;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 4px 8px rgba(0,0,0,0.8), 0 2px 4px rgba(255,255,255,0.1);
+    cursor: pointer;
+  }
+  .joystick-stick {
+    width: 48px;
+    height: 48px;
+    background: radial-gradient(circle at 30% 30%, #ff6b6b, #c92a2a);
+    border-radius: 50%;
+    position: absolute;
+    box-shadow: 0 6px 12px rgba(0,0,0,0.6), inset 0 3px 6px rgba(255,255,255,0.5);
+    pointer-events: none;
+    transition: transform 0.05s ease-out;
+  }
+  /* 뽑기 버튼 스타일 */
+  .drop-btn {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #ffd43b, #f59f00);
+    border: 4px solid #e67700;
+    color: #212529;
+    font-size: 18px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 8px 0 #b35900, 0 12px 20px rgba(0,0,0,0.5);
+    transition: transform 0.08s, box-shadow 0.08s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.2;
+  }
+  .drop-btn:active:not(:disabled) {
+    transform: translateY(6px);
+    box-shadow: 0 2px 0 #b35900, 0 4px 8px rgba(0,0,0,0.5);
+  }
+  .drop-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .drop-btn span {
+    font-size: 12px;
+    font-weight: 700;
+    color: #5c2d00;
+  }
+
+  /* 캡슐 오픈 모달 */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 20px;
+  }
+  .modal-overlay.active {
+    display: flex;
+  }
+  .modal-card {
+    background: #fff;
+    color: #212529;
+    width: 100%;
+    max-width: 300px;
+    border-radius: 24px;
+    padding: 28px 20px;
+    text-align: center;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+    animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  @keyframes popIn {
+    from { transform: scale(0.7); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .capsule-visual {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #adb5bd 50%, #6c757d 50%);
+    border: 4px solid #495057;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    transition: transform 0.3s;
+  }
+  .capsule-visual.opened {
+    background: #f8f9fa;
+    border-color: #ffd43b;
+    transform: scale(1.1);
+  }
+  .modal-title {
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+  .modal-desc {
+    font-size: 15px;
+    color: #495057;
+    margin-bottom: 20px;
+  }
+  .modal-btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 14px;
+    background: #339af0;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .modal-btn:hover {
+    background: #228be6;
+  }
+</style>
+</head>
+<body>
+
+<div class="arcade-cabinet">
+  <div class="header">
+    <div class="header-title">CAPSULE CATCHER</div>
+    <div class="fruit-display">
+      <span>열매: <strong id="fruitCount">0</strong></span>
+      <span id="fruitChange" class="fruit-change"></span>
+    </div>
+  </div>
+
+  <div class="glass-box">
+    <canvas id="gameCanvas" width="360" height="360"></canvas>
+  </div>
+
+  <div class="controls">
+    <div class="joystick-base" id="joystickBase">
+      <div class="joystick-stick" id="joystickStick"></div>
+    </div>
+    <button class="drop-btn" id="dropBtn">
+      뽑기
+      <span>-3 열매</span>
+    </button>
+  </div>
+</div>
+
+<!-- 캡슐 오픈 팝업 -->
+<div class="modal-overlay" id="capsuleModal">
+  <div class="modal-card">
+    <div class="capsule-visual" id="capsuleVisual">⚪</div>
+    <div class="modal-title" id="modalTitle">캡슐 획득!</div>
+    <div class="modal-desc" id="modalDesc">터치해서 캡슐을 열어보세요.</div>
+    <button class="modal-btn" id="modalActionBtn">캡슐 열기</button>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const fruitCountEl = document.getElementById('fruitCount');
+const fruitChangeEl = document.getElementById('fruitChange');
+const dropBtn = document.getElementById('dropBtn');
+const joystickBase = document.getElementById('joystickBase');
+const joystickStick = document.getElementById('joystickStick');
+
+const modal = document.getElementById('capsuleModal');
+const capsuleVisual = document.getElementById('capsuleVisual');
+const modalTitle = document.getElementById('modalTitle');
+const modalDesc = document.getElementById('modalDesc');
+const modalActionBtn = document.getElementById('modalActionBtn');
+
+// 게임 상태
+let fruits = 0;
+let claw = {
+  x: 180,
+  y: 45,
+  targetY: 45,
+  state: 'IDLE', // IDLE, DROPPING, GRABBING, RISING, RETURNING
+  clawOpen: 1, // 1: 열림, 0: 닫힘
+  grabbedCapsule: null,
+  willSlip: false,
+  slipY: 0
+};
+
+let moveDir = 0; // -1 ~ 1
+const CLAW_SPEED = 3.2;
+const DROP_SPEED = 4.5;
+const RISE_SPEED = 3.0;
+const CAPSULE_RADIUS = 12; // 작아진 캡슐 크기
+const TOTAL_CAPSULES = 36; // 기존보다 약 7개 줄인 수량
+
+let capsules = [];
+let isCapsuleOpened = false;
+
+// 열매 UI 업데이트
+function updateFruits(delta) {
+  fruits += delta;
+  fruitCountEl.textContent = fruits;
+
+  if (delta !== 0) {
+    fruitChangeEl.textContent = delta > 0 ? `+${delta}` : `${delta}`;
+    fruitChangeEl.style.color = delta > 0 ? '#51cf66' : '#ff6b6b';
+    fruitChangeEl.classList.add('show');
+    clearTimeout(fruitChangeEl.timer);
+    fruitChangeEl.timer = setTimeout(() => {
+      fruitChangeEl.classList.remove('show');
+    }, 1000);
+  }
+}
+
+// 회색 캡슐 생성
+function initCapsules() {
+  capsules = [];
+  const shades = ['#868e96', '#adb5bd', '#6c757d', '#9ea7b0', '#788088'];
+  for (let i = 0; i < TOTAL_CAPSULES; i++) {
+    const col = i % 9;
+    const row = Math.floor(i / 9);
+    const x = 35 + col * 36 + (Math.random() * 14 - 7);
+    const y = 340 - row * 24 - Math.random() * 8;
+    capsules.push({
+      x: Math.max(25, Math.min(335, x)),
+      y: y,
+      vx: 0,
+      vy: 0,
+      r: CAPSULE_RADIUS,
+      angle: Math.random() * Math.PI * 2,
+      shade: shades[i % shades.length]
+    });
+  }
+}
+
+// 간단한 캡슐 물리 업데이트
+function updatePhysics() {
+  for (let i = 0; i < capsules.length; i++) {
+    let c = capsules[i];
+    if (c === claw.grabbedCapsule) {
+      c.x = claw.x;
+      c.y = claw.y + 18;
+      continue;
+    }
+
+    c.vy += 0.35; // 중력
+    c.x += c.vx;
+    c.y += c.vy;
+    c.vx *= 0.85;
+    c.vy *= 0.92;
+
+    // 바닥 충돌
+    if (c.y + c.r > canvas.height - 6) {
+      c.y = canvas.height - 6 - c.r;
+      c.vy = 0;
+    }
+    // 좌우 벽 충돌
+    if (c.x - c.r < 12) {
+      c.x = 12 + c.r;
+      c.vx *= -0.5;
+    }
+    if (c.x + c.r > canvas.width - 12) {
+      c.x = canvas.width - 12 - c.r;
+      c.vx *= -0.5;
+    }
+
+    // 캡슐 간 충돌
+    for (let j = i + 1; j < capsules.length; j++) {
+      let c2 = capsules[j];
+      if (c2 === claw.grabbedCapsule) continue;
+      let dx = c2.x - c.x;
+      let dy = c2.y - c.y;
+      let dist = Math.hypot(dx, dy);
+      let minDist = c.r + c2.r;
+      if (dist < minDist && dist > 0) {
+        let overlap = (minDist - dist) * 0.5;
+        let nx = dx / dist;
+        let ny = dy / dist;
+        c.x -= nx * overlap;
+        c.y -= ny * overlap;
+        c2.x += nx * overlap;
+        c2.y += ny * overlap;
+      }
+    }
+  }
+}
+
+// 집게 로직 업데이트
+function updateClaw() {
+  if (claw.state === 'IDLE') {
+    claw.x += moveDir * CLAW_SPEED;
+    claw.x = Math.max(35, Math.min(canvas.width - 35, claw.x));
+  } else if (claw.state === 'DROPPING') {
+    claw.y += DROP_SPEED;
+    // 캡슐에 닿았는지 체크
+    let hit = false;
+    for (let c of capsules) {
+      if (Math.hypot(c.x - claw.x, c.y - (claw.y + 16)) < c.r + 10) {
+  
