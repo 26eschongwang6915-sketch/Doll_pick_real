@@ -8,9 +8,11 @@
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
   body { margin: 0; background: #1a1d24; color: #fff; font-family: sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow: hidden; }
   .machine { width: 100%; max-width: 380px; background: #ff5e7e; border-radius: 24px; padding: 14px; border: 4px solid #d9385a; }
-  .top { background: #2b303a; border-radius: 12px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  .fruits { font-size: 20px; font-weight: bold; color: #06d6a0; }
-  .msg { font-size: 14px; font-weight: bold; margin-left: 6px; }
+  .top { background: #2b303a; border-radius: 12px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+  .reset-btn { background: #495057; color: #fff; border: 2px solid #868e96; border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: bold; cursor: pointer; }
+  .reset-btn:active { background: #343a40; transform: scale(0.95); }
+  .fruits { font-size: 19px; font-weight: bold; color: #06d6a0; display: flex; align-items: center; }
+  .msg { font-size: 14px; font-weight: bold; margin-left: 6px; min-width: 28px; }
   .box { background: linear-gradient(#dff6ff, #a5d8ff); border-radius: 14px; border: 4px solid #2b303a; overflow: hidden; height: 340px; }
   canvas { display: block; width: 100%; height: 100%; }
   .pad { margin-top: 12px; background: #2b303a; border-radius: 16px; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
@@ -29,7 +31,7 @@
 <body>
 <div class="machine">
   <div class="top">
-    <strong>CAPSULE</strong>
+    <button class="reset-btn" id="rBtn">초기화</button>
     <div class="fruits">열매: <span id="f">0</span><span id="d" class="msg"></span></div>
   </div>
   <div class="box"><canvas id="c" width="340" height="340"></canvas></div>
@@ -51,7 +53,7 @@
 <script>
 const c = document.getElementById('c'), ctx = c.getContext('2d');
 const fEl = document.getElementById('f'), dEl = document.getElementById('d');
-const jEl = document.getElementById('j'), sEl = document.getElementById('s'), bEl = document.getElementById('b');
+const jEl = document.getElementById('j'), sEl = document.getElementById('s'), bEl = document.getElementById('b'), rEl = document.getElementById('rBtn');
 const mEl = document.getElementById('m'), ciEl = document.getElementById('ci'), mtEl = document.getElementById('mt'), mdEl = document.getElementById('md'), mbEl = document.getElementById('mb');
 
 let fruits = 0, dir = 0, caps = [], openState = false;
@@ -62,7 +64,8 @@ function addF(n) {
   fEl.textContent = fruits;
   dEl.textContent = (n > 0 ? '+' : '') + n;
   dEl.style.color = n > 0 ? '#51cf66' : '#ff6b6b';
-  setTimeout(() => dEl.textContent = '', 1000);
+  clearTimeout(dEl.t);
+  dEl.t = setTimeout(() => dEl.textContent = '', 1000);
 }
 
 function init() {
@@ -76,6 +79,18 @@ function init() {
       col: g[i % 4]
     });
   }
+}
+
+function resetGame() {
+  fruits = 0;
+  fEl.textContent = '0';
+  dEl.textContent = '';
+  dir = 0;
+  sEl.style.transform = 'translateX(0)';
+  claw = { x: 170, y: 40, st: 0, op: 1, grab: null, slip: false, sy: 0 };
+  bEl.disabled = false;
+  mEl.classList.remove('show');
+  init();
 }
 
 function update() {
@@ -105,6 +120,7 @@ function update() {
     if (caps.some(a => Math.hypot(a.x - claw.x, a.y - (claw.y + 15)) < 20) || claw.y >= 310) {
       claw.st = 2;
       setTimeout(() => {
+        if (claw.st !== 2) return;
         claw.op = 0;
         let best = null, md = 22;
         for (let a of caps) {
@@ -116,7 +132,7 @@ function update() {
           claw.slip = Math.random() < 0.7;
           claw.sy = claw.y - (50 + Math.random() * 90);
         }
-        setTimeout(() => claw.st = 3, 200);
+        setTimeout(() => { if (claw.st === 2) claw.st = 3; }, 200);
       }, 150);
     }
   } else if (claw.st === 3) {
@@ -168,6 +184,7 @@ function draw() {
 
 function loop() { update(); draw(); requestAnimationFrame(loop); }
 
+rEl.onclick = resetGame;
 bEl.onclick = () => { if (claw.st === 0) { addF(-3); claw.st = 1; claw.op = 1; bEl.disabled = true; } };
 
 let drag = false;
@@ -202,4 +219,3 @@ loop();
 </script>
 </body>
 </html>
-ㅡㅓ
