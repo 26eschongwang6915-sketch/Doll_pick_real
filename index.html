@@ -3,385 +3,224 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>회색 캡슐 뽑기 게임</title>
+<title>회색 캡슐 뽑기</title>
 <style>
-  * {
-    box-sizing: border-box;
-    user-select: none;
-    -webkit-user-select: none;
-    touch-action: manipulation;
-  }
-  body {
-    margin: 0;
-    padding: 0;
-    background: #1e2430;
-    color: #fff;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: 100vh;
-    overflow: hidden;
-  }
-  .arcade-cabinet {
-    width: 100%;
-    max-width: 400px;
-    background: #ff5e7e;
-    border-radius: 24px;
-    padding: 16px;
-    box-shadow: 0 15px 35px rgba(0,0,0,0.5), inset 0 4px 10px rgba(255,255,255,0.4);
-    border: 4px solid #d9385a;
-  }
-  .header {
-    background: #2b303a;
-    border-radius: 14px;
-    padding: 12px 20px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
-    border: 3px solid #181b20;
-    box-shadow: inset 0 2px 6px rgba(0,0,0,0.6);
-  }
-  .header-title {
-    font-size: 16px;
-    font-weight: 800;
-    color: #ffd166;
-    letter-spacing: 0.5px;
-  }
-  .fruit-display {
-    font-size: 20px;
-    font-weight: 900;
-    color: #06d6a0;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .fruit-change {
-    font-size: 14px;
-    font-weight: bold;
-    opacity: 0;
-    transition: opacity 0.3s, transform 0.3s;
-  }
-  .fruit-change.show {
-    opacity: 1;
-    transform: translateY(-2px);
-  }
-  .glass-box {
-    position: relative;
-    width: 100%;
-    height: 360px;
-    background: linear-gradient(180deg, #dff6ff 0%, #a5d8ff 100%);
-    border-radius: 16px;
-    border: 5px solid #2b303a;
-    overflow: hidden;
-    box-shadow: inset 0 0 25px rgba(255,255,255,0.7);
-  }
-  canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-  .controls {
-    margin-top: 16px;
-    background: #2b303a;
-    border-radius: 18px;
-    padding: 16px 24px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border: 3px solid #181b20;
-  }
-  .joystick-base {
-    width: 96px;
-    height: 96px;
-    background: radial-gradient(circle, #495057 0%, #212529 100%);
-    border-radius: 50%;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: inset 0 4px 8px rgba(0,0,0,0.8), 0 2px 4px rgba(255,255,255,0.1);
-    cursor: pointer;
-  }
-  .joystick-stick {
-    width: 48px;
-    height: 48px;
-    background: radial-gradient(circle at 30% 30%, #ff6b6b, #c92a2a);
-    border-radius: 50%;
-    position: absolute;
-    box-shadow: 0 6px 12px rgba(0,0,0,0.6), inset 0 3px 6px rgba(255,255,255,0.5);
-    pointer-events: none;
-    transition: transform 0.05s ease-out;
-  }
-  .drop-btn {
-    width: 96px;
-    height: 96px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 30% 30%, #ffd43b, #f59f00);
-    border: 4px solid #e67700;
-    color: #212529;
-    font-size: 18px;
-    font-weight: 900;
-    cursor: pointer;
-    box-shadow: 0 8px 0 #b35900, 0 12px 20px rgba(0,0,0,0.5);
-    transition: transform 0.08s, box-shadow 0.08s;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    line-height: 1.2;
-  }
-  .drop-btn:active:not(:disabled) {
-    transform: translateY(6px);
-    box-shadow: 0 2px 0 #b35900, 0 4px 8px rgba(0,0,0,0.5);
-  }
-  .drop-btn:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-  .drop-btn span {
-    font-size: 12px;
-    font-weight: 700;
-    color: #5c2d00;
-  }
-  .modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.75);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 100;
-    padding: 20px;
-  }
-  .modal-overlay.active {
-    display: flex;
-  }
-  .modal-card {
-    background: #fff;
-    color: #212529;
-    width: 100%;
-    max-width: 300px;
-    border-radius: 24px;
-    padding: 28px 20px;
-    text-align: center;
-    box-shadow: 0 20px 40px rgba(0,0,0,0.6);
-    animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  }
-  @keyframes popIn {
-    from { transform: scale(0.7); opacity: 0; }
-    to { transform: scale(1); opacity: 1; }
-  }
-  .capsule-visual {
-    width: 80px;
-    height: 80px;
-    margin: 0 auto 16px;
-    border-radius: 50%;
-    background: linear-gradient(180deg, #adb5bd 50%, #6c757d 50%);
-    border: 4px solid #495057;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 32px;
-    transition: transform 0.3s;
-  }
-  .capsule-visual.opened {
-    background: #f8f9fa;
-    border-color: #ffd43b;
-    transform: scale(1.1);
-  }
-  .modal-title {
-    font-size: 20px;
-    font-weight: 800;
-    margin-bottom: 8px;
-  }
-  .modal-desc {
-    font-size: 15px;
-    color: #495057;
-    margin-bottom: 20px;
-  }
-  .modal-btn {
-    width: 100%;
-    padding: 14px;
-    border: none;
-    border-radius: 14px;
-    background: #339af0;
-    color: #fff;
-    font-size: 16px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .modal-btn:hover {
-    background: #228be6;
-  }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+  body { margin: 0; padding: 0; background: #1e2430; color: #fff; font-family: sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; overflow: hidden; }
+  .cabinet { width: 100%; max-width: 390px; background: #ff5e7e; border-radius: 24px; padding: 14px; border: 4px solid #d9385a; box-shadow: 0 12px 30px rgba(0,0,0,0.5); }
+  .header { background: #2b303a; border-radius: 14px; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border: 3px solid #181b20; }
+  .title { font-size: 16px; font-weight: 800; color: #ffd166; }
+  .fruits { font-size: 20px; font-weight: 900; color: #06d6a0; display: flex; align-items: center; gap: 6px; }
+  .delta { font-size: 14px; font-weight: bold; opacity: 0; transition: opacity 0.3s; }
+  .delta.show { opacity: 1; }
+  .glass { position: relative; width: 100%; height: 350px; background: linear-gradient(180deg, #dff6ff 0%, #a5d8ff 100%); border-radius: 16px; border: 5px solid #2b303a; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; }
+  .controls { margin-top: 14px; background: #2b303a; border-radius: 18px; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; border: 3px solid #181b20; }
+  .joy-base { width: 96px; height: 96px; background: radial-gradient(circle, #495057 0%, #212529 100%); border-radius: 50%; position: relative; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 4px 8px rgba(0,0,0,0.8); cursor: pointer; }
+  .joy-stick { width: 48px; height: 48px; background: radial-gradient(circle at 30% 30%, #ff6b6b, #c92a2a); border-radius: 50%; position: absolute; pointer-events: none; box-shadow: 0 6px 12px rgba(0,0,0,0.6); }
+  .drop-btn { width: 96px; height: 96px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #ffd43b, #f59f00); border: 4px solid #e67700; color: #212529; font-size: 18px; font-weight: 900; cursor: pointer; box-shadow: 0 6px 0 #b35900; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .drop-btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 #b35900; }
+  .drop-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .drop-btn span { font-size: 12px; font-weight: 700; color: #5c2d00; margin-top: 2px; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; z-index: 99; padding: 20px; }
+  .modal.active { display: flex; }
+  .card { background: #fff; color: #212529; width: 100%; max-width: 290px; border-radius: 22px; padding: 24px 20px; text-align: center; }
+  .cap-icon { width: 76px; height: 76px; margin: 0 auto 14px; border-radius: 50%; background: linear-gradient(180deg, #adb5bd 50%, #6c757d 50%); border: 4px solid #495057; display: flex; align-items: center; justify-content: center; font-size: 32px; }
+  .cap-icon.opened { background: #f8f9fa; border-color: #ffd43b; }
+  .m-title { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+  .m-desc { font-size: 14px; color: #495057; margin-bottom: 18px; }
+  .m-btn { width: 100%; padding: 13px; border: none; border-radius: 12px; background: #339af0; color: #fff; font-size: 16px; font-weight: 800; cursor: pointer; }
 </style>
 </head>
 <body>
 
-<div class="arcade-cabinet">
+<div class="cabinet">
   <div class="header">
-    <div class="header-title">CAPSULE CATCHER</div>
-    <div class="fruit-display">
-      <span>열매: <strong id="fruitCount">0</strong></span>
-      <span id="fruitChange" class="fruit-change"></span>
+    <div class="title">CAPSULE CATCHER</div>
+    <div class="fruits">
+      <span>열매: <strong id="fCount">0</strong></span>
+      <span id="fDelta" class="delta"></span>
     </div>
   </div>
-
-  <div class="glass-box">
-    <canvas id="gameCanvas" width="360" height="360"></canvas>
+  <div class="glass">
+    <canvas id="cv" width="350" height="350"></canvas>
   </div>
-
   <div class="controls">
-    <div class="joystick-base" id="joystickBase">
-      <div class="joystick-stick" id="joystickStick"></div>
-    </div>
-    <button class="drop-btn" id="dropBtn">
-      뽑기
-      <span>-3 열매</span>
-    </button>
+    <div class="joy-base" id="jBase"><div class="joy-stick" id="jStick"></div></div>
+    <button class="drop-btn" id="dBtn">뽑기<span>-3 열매</span></button>
   </div>
 </div>
 
-<div class="modal-overlay" id="capsuleModal">
-  <div class="modal-card">
-    <div class="capsule-visual" id="capsuleVisual">⚪</div>
-    <div class="modal-title" id="modalTitle">캡슐 획득!</div>
-    <div class="modal-desc" id="modalDesc">터치해서 캡슐을 열어보세요.</div>
-    <button class="modal-btn" id="modalActionBtn">캡슐 열기</button>
+<div class="modal" id="modal">
+  <div class="card">
+    <div class="cap-icon" id="cIcon">⚪</div>
+    <div class="m-title" id="mTitle">회색 캡슐 획득!</div>
+    <div class="m-desc" id="mDesc">버튼을 눌러 캡슐을 열어보세요.</div>
+    <button class="m-btn" id="mBtn">캡슐 열기</button>
   </div>
 </div>
 
 <script>
-window.addEventListener('DOMContentLoaded', () => {
-  const canvas = document.getElementById('gameCanvas');
-  const ctx = canvas.getContext('2d');
-  const fruitCountEl = document.getElementById('fruitCount');
-  const fruitChangeEl = document.getElementById('fruitChange');
-  const dropBtn = document.getElementById('dropBtn');
-  const joystickBase = document.getElementById('joystickBase');
-  const joystickStick = document.getElementById('joystickStick');
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const fCount = document.getElementById('fCount');
+const fDelta = document.getElementById('fDelta');
+const dBtn = document.getElementById('dBtn');
+const jBase = document.getElementById('jBase');
+const jStick = document.getElementById('jStick');
+const modal = document.getElementById('modal');
+const cIcon = document.getElementById('cIcon');
+const mTitle = document.getElementById('mTitle');
+const mDesc = document.getElementById('mDesc');
+const mBtn = document.getElementById('mBtn');
 
-  const modal = document.getElementById('capsuleModal');
-  const capsuleVisual = document.getElementById('capsuleVisual');
-  const modalTitle = document.getElementById('modalTitle');
-  const modalDesc = document.getElementById('modalDesc');
-  const modalActionBtn = document.getElementById('modalActionBtn');
+let fruits = 0;
+let moveDir = 0;
+let capsules = [];
+let opened = false;
+let claw = { x: 175, y: 42, state: 'IDLE', open: 1, grabbed: null, slip: false, slipY: 0 };
 
-  let fruits = 0;
-  let claw = {
-    x: 180,
-    y: 45,
-    state: 'IDLE',
-    clawOpen: 1,
-    grabbedCapsule: null,
-    willSlip: false,
-    slipY: 0
-  };
+function addFruits(n) {
+  fruits += n;
+  fCount.textContent = fruits;
+  fDelta.textContent = n > 0 ? '+' + n : '' + n;
+  fDelta.style.color = n > 0 ? '#51cf66' : '#ff6b6b';
+  fDelta.classList.add('show');
+  clearTimeout(fDelta.t);
+  fDelta.t = setTimeout(() => fDelta.classList.remove('show'), 900);
+}
 
-  let moveDir = 0;
-  const CLAW_SPEED = 3.2;
-  const DROP_SPEED = 4.5;
-  const RISE_SPEED = 3.0;
-  const CAPSULE_RADIUS = 12;
-  const TOTAL_CAPSULES = 36;
+function makeCapsules() {
+  capsules = [];
+  const grays = ['#868e96', '#adb5bd', '#6c757d', '#9ea7b0', '#788088'];
+  for (let i = 0; i < 36; i++) {
+    const col = i % 9;
+    const row = Math.floor(i / 9);
+    capsules.push({
+      x: 30 + col * 36 + (Math.random() * 10 - 5),
+      y: 330 - row * 24 - Math.random() * 6,
+      vx: 0, vy: 0, r: 12,
+      ang: Math.random() * 6.28,
+      col: grays[i % grays.length]
+    });
+  }
+}
 
-  let capsules = [];
-  let isCapsuleOpened = false;
-
-  function updateFruits(delta) {
-    fruits += delta;
-    fruitCountEl.textContent = fruits;
-
-    if (delta !== 0) {
-      fruitChangeEl.textContent = delta > 0 ? `+${delta}` : `${delta}`;
-      fruitChangeEl.style.color = delta > 0 ? '#51cf66' : '#ff6b6b';
-      fruitChangeEl.classList.add('show');
-      clearTimeout(fruitChangeEl.timer);
-      fruitChangeEl.timer = setTimeout(() => {
-        fruitChangeEl.classList.remove('show');
-      }, 1000);
+function step() {
+  for (let i = 0; i < capsules.length; i++) {
+    let c = capsules[i];
+    if (c === claw.grabbed) { c.x = claw.x; c.y = claw.y + 18; continue; }
+    c.vy += 0.35; c.x += c.vx; c.y += c.vy;
+    c.vx *= 0.85; c.vy *= 0.92;
+    if (c.y + c.r > 344) { c.y = 344 - c.r; c.vy = 0; }
+    if (c.x - c.r < 10) { c.x = 10 + c.r; c.vx *= -0.5; }
+    if (c.x + c.r > 340) { c.x = 340 - c.r; c.vx *= -0.5; }
+    for (let j = i + 1; j < capsules.length; j++) {
+      let b = capsules[j];
+      if (b === claw.grabbed) continue;
+      let dx = b.x - c.x, dy = b.y - c.y, d = Math.hypot(dx, dy), m = c.r + b.r;
+      if (d < m && d > 0) {
+        let ov = (m - d) * 0.5, nx = dx / d, ny = dy / d;
+        c.x -= nx * ov; c.y -= ny * ov; b.x += nx * ov; b.y += ny * ov;
+      }
     }
   }
 
-  function initCapsules() {
-    capsules = [];
-    const shades = ['#868e96', '#adb5bd', '#6c757d', '#9ea7b0', '#788088'];
-    for (let i = 0; i < TOTAL_CAPSULES; i++) {
-      const col = i % 9;
-      const row = Math.floor(i / 9);
-      const x = 35 + col * 36 + (Math.random() * 14 - 7);
-      const y = 340 - row * 24 - Math.random() * 8;
-      capsules.push({
-        x: Math.max(25, Math.min(335, x)),
-        y: y,
-        vx: 0,
-        vy: 0,
-        r: CAPSULE_RADIUS,
-        angle: Math.random() * Math.PI * 2,
-        shade: shades[i % shades.length]
-      });
-    }
-  }
-
-  function updatePhysics() {
-    for (let i = 0; i < capsules.length; i++) {
-      let c = capsules[i];
-      if (c === claw.grabbedCapsule) {
-        c.x = claw.x;
-        c.y = claw.y + 18;
-        continue;
-      }
-
-      c.vy += 0.35;
-      c.x += c.vx;
-      c.y += c.vy;
-      c.vx *= 0.85;
-      c.vy *= 0.92;
-
-      if (c.y + c.r > canvas.height - 6) {
-        c.y = canvas.height - 6 - c.r;
-        c.vy = 0;
-      }
-      if (c.x - c.r < 12) {
-        c.x = 12 + c.r;
-        c.vx *= -0.5;
-      }
-      if (c.x + c.r > canvas.width - 12) {
-        c.x = canvas.width - 12 - c.r;
-        c.vx *= -0.5;
-      }
-
-      for (let j = i + 1; j < capsules.length; j++) {
-        let c2 = capsules[j];
-        if (c2 === claw.grabbedCapsule) continue;
-        let dx = c2.x - c.x;
-        let dy = c2.y - c.y;
-        let dist = Math.hypot(dx, dy);
-        let minDist = c.r + c2.r;
-        if (dist < minDist && dist > 0) {
-          let overlap = (minDist - dist) * 0.5;
-          let nx = dx / dist;
-          let ny = dy / dist;
-          c.x -= nx * overlap;
-          c.y -= ny * overlap;
-          c2.x += nx * overlap;
-          c2.y += ny * overlap;
+  if (claw.state === 'IDLE') {
+    claw.x = Math.max(30, Math.min(320, claw.x + moveDir * 3.2));
+  } else if (claw.state === 'DROP') {
+    claw.y += 4.5;
+    let hit = capsules.some(c => Math.hypot(c.x - claw.x, c.y - (claw.y + 16)) < c.r + 9);
+    if (hit || claw.y >= 318) {
+      claw.state = 'GRAB';
+      setTimeout(() => {
+        claw.open = 0;
+        let best = null, minD = 20;
+        for (let c of capsules) {
+          let d = Math.hypot(c.x - claw.x, c.y - (claw.y + 18));
+          if (d < minD) { minD = d; best = c; }
         }
+        if (best) {
+          claw.grabbed = best;
+          claw.slip = Math.random() < 0.7;
+          claw.slipY = claw.y - (50 + Math.random() * 100);
+        }
+        setTimeout(() => { claw.state = 'RISE'; }, 220);
+      }, 180);
+    }
+  } else if (claw.state === 'RISE') {
+    claw.y -= 3.0;
+    if (claw.grabbed && claw.slip && claw.y <= claw.slipY) {
+      claw.grabbed.vx = (Math.random() - 0.5) * 3;
+      claw.grabbed.vy = 1;
+      claw.grabbed = null;
+      claw.open = 0.6;
+    }
+    if (claw.y <= 42) {
+      claw.y = 42;
+      if (claw.grabbed) {
+        capsules = capsules.filter(c => c !== claw.grabbed);
+        claw.grabbed = null;
+        if (capsules.length < 10) makeCapsules();
+        showModal();
       }
+      claw.open = 1;
+      claw.state = 'IDLE';
+      dBtn.disabled = false;
     }
   }
+}
 
-  function updateClaw() {
-    if (claw.state === 'IDLE') {
-      claw.x += moveDir * CLAW_SPEED;
-      claw.x = Math.max(35, Math.min(canvas.width - 35, claw.x));
-    } else if (claw.state === 'DROPPING') {
-      claw.y += DROP_SPEED;
-      let hit = false;
-      for (let c of capsules) {
-        if (Math.hypot(c.x - claw.x, c.y - (claw.y + 16)) < c.r + 10) {
-          hit = true;
-          break;
+function render() {
+  ctx.clearRect(0, 0, 350, 350);
+  ctx.fillStyle = '#495057';
+  ctx.fillRect(0, 14, 350, 8);
+  ctx.strokeStyle = '#343a40';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(claw.x, 18); ctx.lineTo(claw.x, claw.y); ctx.stroke();
+
+  for (let c of capsules) {
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    ctx.rotate(c.ang);
+    ctx.beginPath(); ctx.arc(0, 0, c.r, 0, Math.PI); ctx.fillStyle = '#495057'; ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, c.r, Math.PI, Math.PI * 2); ctx.fillStyle = c.col; ctx.fill();
+    ctx.lineWidth = 1.5; ctx.strokeStyle = '#343a40';
+    ctx.beginPath(); ctx.arc(0, 0, c.r, 0, Math.PI * 2); ctx.moveTo(-c.r, 0); ctx.lineTo(c.r, 0); ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.save();
+  ctx.translate(claw.x, claw.y);
+  ctx.fillStyle = '#343a40';
+  ctx.fillRect(-10, -6, 20, 12);
+  let sp = claw.open * 0.45;
+  ctx.strokeStyle = '#495057'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+  ctx.save(); ctx.translate(-7, 5); ctx.rotate(sp);
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-7, 10); ctx.lineTo(-1, 19); ctx.stroke(); ctx.restore();
+  ctx.save(); ctx.translate(7, 5); ctx.rotate(-sp);
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(7, 10); ctx.lineTo(1, 19); ctx.stroke(); ctx.restore();
+  ctx.restore();
+}
+
+function loop() { step(); render(); requestAnimationFrame(loop); }
+
+dBtn.onclick = () => {
+  if (claw.state !== 'IDLE') return;
+  addFruits(-3);
+  claw.state = 'DROP';
+  claw.open = 1;
+  dBtn.disabled = true;
+};
+
+let drag = false;
+function moveJoy(cx) {
+  let r = jBase.getBoundingClientRect();
+  let dx = Math.max(-28, Math.min(28, cx - (r.left + r.width / 2)));
+  jStick.style.transform = 'translateX(' + dx + 'px)';
+  moveDir = dx / 28;
+}
+function stopJoy() { drag = false; jStick.style.transform = 'translateX(0px)'; moveDir = 0; }
+
+jBase.onmousedown = e => { drag = true; moveJoy(e.clientX); };
+window.onmousemove = e => { if (drag) moveJoy(e.clientX); };
