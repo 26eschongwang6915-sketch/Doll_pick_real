@@ -2,222 +2,103 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>캡슐 뽑기</title>
 <style>
-  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
-  body { margin: 0; background: #1a1d24; color: #fff; font-family: sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow: hidden; }
-  .machine { width: 100%; max-width: 380px; background: #ff5e7e; border-radius: 24px; padding: 14px; border: 4px solid #d9385a; }
-  .top { background: #2b303a; border-radius: 12px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
-  .reset-btn { background: #495057; color: #fff; border: 2px solid #868e96; border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: bold; cursor: pointer; }
-  .reset-btn:active { background: #343a40; transform: scale(0.95); }
-  .fruits { font-size: 19px; font-weight: bold; color: #06d6a0; display: flex; align-items: center; }
-  .msg { font-size: 14px; font-weight: bold; margin-left: 6px; min-width: 28px; }
-  .box { background: linear-gradient(#dff6ff, #a5d8ff); border-radius: 14px; border: 4px solid #2b303a; overflow: hidden; height: 340px; }
-  canvas { display: block; width: 100%; height: 100%; }
-  .pad { margin-top: 12px; background: #2b303a; border-radius: 16px; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
-  .joy { width: 90px; height: 90px; background: #181b20; border-radius: 50%; position: relative; display: flex; justify-content: center; align-items: center; cursor: pointer; }
-  .stick { width: 46px; height: 46px; background: #ff6b6b; border-radius: 50%; position: absolute; pointer-events: none; }
-  .btn { width: 90px; height: 90px; border-radius: 50%; background: #ffd43b; border: 4px solid #e67700; font-size: 18px; font-weight: 900; color: #212529; cursor: pointer; display: flex; flex-direction: column; justify-content: center; align-items: center; }
-  .btn:active { transform: scale(0.95); }
-  .btn span { font-size: 12px; color: #5c2d00; margin-top: 2px; }
-  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none; justify-content: center; align-items: center; z-index: 10; }
-  .modal.show { display: flex; }
-  .card { background: #fff; color: #222; width: 280px; border-radius: 20px; padding: 24px; text-align: center; }
-  .cap { width: 70px; height: 70px; margin: 0 auto 12px; border-radius: 50%; background: linear-gradient(#adb5bd 50%, #6c757d 50%); border: 3px solid #495057; display: flex; justify-content: center; align-items: center; font-size: 30px; }
-  .mbtn { width: 100%; padding: 12px; border: none; border-radius: 10px; background: #339af0; color: #fff; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 14px; }
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+body{margin:0;background:#1a1d24;color:#fff;font-family:sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;overflow:hidden}
+.m{width:100%;max-width:380px;background:#ff5e7e;border-radius:24px;padding:14px;border:4px solid #d9385a}
+.top{background:#2b303a;border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.rb{background:#495057;color:#fff;border:2px solid #868e96;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:bold;cursor:pointer}
+.fr{font-size:19px;font-weight:bold;color:#06d6a0;display:flex;align-items:center}
+.ms{font-size:14px;font-weight:bold;margin-left:6px;min-width:28px}
+.bx{background:linear-gradient(#dff6ff,#a5d8ff);border-radius:14px;border:4px solid #2b303a;overflow:hidden;height:340px}
+canvas{display:block;width:100%;height:100%}
+.pd{margin-top:12px;background:#2b303a;border-radius:16px;padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
+.jy{width:90px;height:90px;background:#181b20;border-radius:50%;position:relative;display:flex;justify-content:center;align-items:center;cursor:pointer}
+.st{width:46px;height:46px;background:#ff6b6b;border-radius:50%;position:absolute;pointer-events:none}
+.bt{width:90px;height:90px;border-radius:50%;background:#ffd43b;border:4px solid #e67700;font-size:18px;font-weight:900;color:#212529;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.bt span{font-size:12px;color:#5c2d00;margin-top:2px}
+.md{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;justify-content:center;align-items:center;z-index:10}
+.md.show{display:flex}
+.cd{background:#fff;color:#222;width:280px;border-radius:20px;padding:24px;text-align:center}
+.cp{width:70px;height:70px;margin:0 auto 12px;border-radius:50%;background:linear-gradient(#adb5bd 50%,#6c757d 50%);border:3px solid #495057;display:flex;justify-content:center;align-items:center;font-size:32px}
+.mb{width:100%;padding:12px;border:none;border-radius:10px;background:#339af0;color:#fff;font-size:16px;font-weight:bold;cursor:pointer;margin-top:14px}
 </style>
 </head>
 <body>
-<div class="machine">
+<div class="m">
   <div class="top">
-    <button class="reset-btn" id="rBtn">초기화</button>
-    <div class="fruits">열매: <span id="f">0</span><span id="d" class="msg"></span></div>
+    <button class="rb" id="rB">초기화</button>
+    <div class="fr">열매: <span id="f">0</span><span id="d" class="ms"></span></div>
   </div>
-  <div class="box"><canvas id="c" width="340" height="340"></canvas></div>
-  <div class="pad">
-    <div class="joy" id="j"><div class="stick" id="s"></div></div>
-    <button class="btn" id="b">뽑기<span>-3 열매</span></button>
+  <div class="bx"><canvas id="c" width="340" height="340"></canvas></div>
+  <div class="pd">
+    <div class="jy" id="j"><div class="st" id="s"></div></div>
+    <button class="bt" id="b">뽑기<span>-4 열매</span></button>
   </div>
 </div>
-
-<div class="modal" id="m">
-  <div class="card">
-    <div class="cap" id="ci">⚪</div>
+<div class="md" id="m">
+  <div class="cd">
+    <div class="cp" id="ci">⚪</div>
     <h3 id="mt" style="margin:0 0 8px">회색 캡슐 획득!</h3>
     <p id="md" style="margin:0;color:#555;font-size:14px">캡슐을 열어보세요.</p>
-    <button class="mbtn" id="mb">열기</button>
+    <button class="mb" id="mb">열기</button>
   </div>
 </div>
-
 <script>
-const c = document.getElementById('c'), ctx = c.getContext('2d');
-const fEl = document.getElementById('f'), dEl = document.getElementById('d');
-const jEl = document.getElementById('j'), sEl = document.getElementById('s'), bEl = document.getElementById('b'), rEl = document.getElementById('rBtn');
-const mEl = document.getElementById('m'), ciEl = document.getElementById('ci'), mtEl = document.getElementById('mt'), mdEl = document.getElementById('md'), mbEl = document.getElementById('mb');
-
-let fruits = 0, dir = 0, caps = [], openState = false;
-let claw = { x: 170, y: 40, st: 0, op: 1, grab: null, slip: false, sy: 0 };
-
-function addF(n) {
-  fruits += n;
-  fEl.textContent = fruits;
-  dEl.textContent = (n > 0 ? '+' : '') + n;
-  dEl.style.color = n > 0 ? '#51cf66' : '#ff6b6b';
-  clearTimeout(dEl.t);
-  dEl.t = setTimeout(() => dEl.textContent = '', 1000);
-}
-
-function init() {
-  caps = [];
-  const g = ['#868e96', '#adb5bd', '#6c757d', '#9ea7b0'];
-  for (let i = 0; i < 36; i++) {
-    caps.push({
-      x: 28 + (i % 9) * 35 + (Math.random() * 8 - 4),
-      y: 320 - Math.floor(i / 9) * 24,
-      vx: 0, vy: 0, r: 12,
-      col: g[i % 4]
-    });
+const $=id=>document.getElementById(id),c=$('c'),ctx=c.getContext('2d'),fE=$('f'),dE=$('d'),jE=$('j'),sE=$('s'),bE=$('b'),rE=$('rB'),mE=$('m'),ciE=$('ci'),mtE=$('mt'),mdE=$('md'),mbE=$('mb');
+let ac=null,fruits=0,dir=0,caps=[],opS=0,drag=0,cw={x:170,y:40,st:0,op:1,g:null,sl:0,sT:0,rS:0};
+function iA(){if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}
+function mock(){iA();const n=ac.currentTime;[[494,0,.13],[415,.14,.13],[494,.28,.13],[415,.42,.13],[330,.56,.35]].forEach(([f,t,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f,n+t);o.frequency.linearRampToValueAtTime(f*.94,n+t+d);g.gain.setValueAtTime(.18,n+t);g.gain.exponentialRampToValueAtTime(.001,n+t+d);o.connect(g);g.connect(ac.destination);o.start(n+t);o.stop(n+t+d)})}
+function fart(){iA();const n=ac.currentTime,o=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain(),g=ac.createGain(),f=ac.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(140,n);o.frequency.exponentialRampToValueAtTime(48,n+.55);l.frequency.setValueAtTime(28,n);lg.gain.setValueAtTime(22,n);l.connect(lg);lg.connect(o.frequency);f.type='lowpass';f.frequency.setValueAtTime(260,n);g.gain.setValueAtTime(.35,n);g.gain.exponentialRampToValueAtTime(.001,n+.6);o.connect(f);f.connect(g);g.connect(ac.destination);o.start(n);l.start(n);o.stop(n+.6);l.stop(n+.6)}
+function addF(n){fruits+=n;fE.textContent=fruits;dE.textContent=(n>0?'+':'')+n;dE.style.color=n>0?'#51cf66':'#ff6b6b';clearTimeout(dE.t);dE.t=setTimeout(()=>dE.textContent='',1e3)}
+function init(){caps=[];const g=['#868e96','#adb5bd','#6c757d','#9ea7b0'];for(let i=0;i<36;i++)caps.push({x:28+(i%9)*35+(Math.random()*8-4),y:320-Math.floor(i/9)*24,vx:0,vy:0,r:12,col:g[i%4]})}
+function rst(){fruits=0;fE.textContent='0';dE.textContent='';dir=0;sE.style.transform='translateX(0)';cw={x:170,y:40,st:0,op:1,g:null,sl:0,sT:0,rS:0};bE.disabled=0;mE.classList.remove('show');init()}
+function upd(){
+  for(let i=0;i<caps.length;i++){
+    let a=caps[i];if(a===cw.g){a.x=cw.x;a.y=cw.y+18;continue}
+    a.vy+=.3;a.x+=a.vx;a.y+=a.vy;a.vx*=.85;a.vy*=.9;
+    if(a.y+a.r>334){a.y=334-a.r;a.vy=0}if(a.x-a.r<8){a.x=8+a.r;a.vx*=-.5}if(a.x+a.r>332){a.x=332-a.r;a.vx*=-.5}
+    for(let k=i+1;k<caps.length;k++){let b=caps[k];if(b===cw.g)continue;let dx=b.x-a.x,dy=b.y-a.y,ds=Math.hypot(dx,dy);if(ds<24&&ds>0){let ov=(24-ds)*.5,nx=dx/ds,ny=dy/ds;a.x-=nx*ov;a.y-=ny*ov;b.x+=nx*ov;b.y+=ny*ov}}
   }
-}
-
-function resetGame() {
-  fruits = 0;
-  fEl.textContent = '0';
-  dEl.textContent = '';
-  dir = 0;
-  sEl.style.transform = 'translateX(0)';
-  claw = { x: 170, y: 40, st: 0, op: 1, grab: null, slip: false, sy: 0 };
-  bEl.disabled = false;
-  mEl.classList.remove('show');
-  init();
-}
-
-function update() {
-  for (let i = 0; i < caps.length; i++) {
-    let a = caps[i];
-    if (a === claw.grab) { a.x = claw.x; a.y = claw.y + 18; continue; }
-    a.vy += 0.3; a.x += a.vx; a.y += a.vy;
-    a.vx *= 0.85; a.vy *= 0.9;
-    if (a.y + a.r > 334) { a.y = 334 - a.r; a.vy = 0; }
-    if (a.x - a.r < 8) { a.x = 8 + a.r; a.vx *= -0.5; }
-    if (a.x + a.r > 332) { a.x = 332 - a.r; a.vx *= -0.5; }
-    for (let k = i + 1; k < caps.length; k++) {
-      let b = caps[k];
-      if (b === claw.grab) continue;
-      let dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy);
-      if (dist < 24 && dist > 0) {
-        let ov = (24 - dist) * 0.5, nx = dx / dist, ny = dy / dist;
-        a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov;
-      }
+  if(cw.st===0)cw.x=Math.max(30,Math.min(310,cw.x+dir*3));
+  else if(cw.st===1){
+    cw.y+=4.5;
+    if(caps.some(a=>Math.hypot(a.x-cw.x,a.y-(cw.y+15))<20)||cw.y>=310){
+      cw.st=2;
+      setTimeout(()=>{
+        if(cw.st!==2)return;cw.op=0;let bst=null,md=22;
+        for(let a of caps){let d=Math.hypot(a.x-cw.x,a.y-(cw.y+18));if(d<md){md=d;bst=a}}
+        if(bst){cw.g=bst;cw.sl=Math.random()<.65;let t=((cw.y-40)/3)*(1e3/60);cw.sT=50+Math.random()*Math.max(100,t-80)}
+        setTimeout(()=>{if(cw.st===2){cw.rS=performance.now();cw.st=3}},200)
+      },150)
     }
-  }
-
-  if (claw.st === 0) {
-    claw.x = Math.max(30, Math.min(310, claw.x + dir * 3));
-  } else if (claw.st === 1) {
-    claw.y += 4.5;
-    if (caps.some(a => Math.hypot(a.x - claw.x, a.y - (claw.y + 15)) < 20) || claw.y >= 310) {
-      claw.st = 2;
-      setTimeout(() => {
-        if (claw.st !== 2) return;
-        claw.op = 0;
-        let best = null, md = 22;
-        for (let a of caps) {
-          let d = Math.hypot(a.x - claw.x, a.y - (claw.y + 18));
-          if (d < md) { md = d; best = a; }
-        }
-        if (best) {
-          claw.grab = best;
-          // 놓치는 확률 65%
-          claw.slip = Math.random() < 0.65;
-          claw.sy = claw.y - (50 + Math.random() * 90);
-        }
-        setTimeout(() => { if (claw.st === 2) claw.st = 3; }, 200);
-      }, 150);
-    }
-  } else if (claw.st === 3) {
-    claw.y -= 3;
-    if (claw.grab && claw.slip && claw.y <= claw.sy) {
-      claw.grab.vx = (Math.random() - 0.5) * 3;
-      claw.grab = null;
-      claw.op = 0.6;
-    }
-    if (claw.y <= 40) {
-      claw.y = 40;
-      if (claw.grab) {
-        caps = caps.filter(a => a !== claw.grab);
-        claw.grab = null;
-        if (caps.length < 10) init();
-        openState = false;
-        ciEl.textContent = '⚪';
-        mtEl.textContent = '회색 캡슐 획득!';
-        mdEl.textContent = '캡슐을 열어보세요.';
-        mbEl.textContent = '열기';
-        mEl.classList.add('show');
-      }
-      claw.op = 1; claw.st = 0; bEl.disabled = false;
+  }else if(cw.st===3){
+    cw.y-=3;
+    if(cw.g&&cw.sl&&(performance.now()-cw.rS>=cw.sT)){cw.g.vx=(Math.random()-.5)*3;cw.g=null;cw.op=.6;mock()}
+    if(cw.y<=40){
+      cw.y=40;
+      if(cw.g){caps=caps.filter(a=>a!==cw.g);cw.g=null;if(caps.length<10)init();opS=0;ciE.textContent='⚪';mtE.textContent='회색 캡슐 획득!';mdE.textContent='캡슐을 열어보세요.';mbE.textContent='열기';mE.classList.add('show')}
+      cw.op=1;cw.st=0;bE.disabled=0
     }
   }
 }
-
-function draw() {
-  ctx.clearRect(0, 0, 340, 340);
-  ctx.fillStyle = '#495057'; ctx.fillRect(0, 12, 340, 8);
-  ctx.strokeStyle = '#343a40'; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(claw.x, 16); ctx.lineTo(claw.x, claw.y); ctx.stroke();
-
-  for (let a of caps) {
-    ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, Math.PI); ctx.fillStyle = '#495057'; ctx.fill();
-    ctx.beginPath(); ctx.arc(a.x, a.y, a.r, Math.PI, Math.PI * 2); ctx.fillStyle = a.col; ctx.fill();
-    ctx.strokeStyle = '#343a40'; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2); ctx.moveTo(a.x - a.r, a.y); ctx.lineTo(a.x + a.r, a.y); ctx.stroke();
-  }
-
-  ctx.save(); ctx.translate(claw.x, claw.y);
-  ctx.fillStyle = '#343a40'; ctx.fillRect(-10, -6, 20, 12);
-  let sp = claw.op * 0.45;
-  ctx.strokeStyle = '#495057'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
-  ctx.save(); ctx.translate(-7, 5); ctx.rotate(sp); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-7,10); ctx.lineTo(-1,19); ctx.stroke(); ctx.restore();
-  ctx.save(); ctx.translate(7, 5); ctx.rotate(-sp); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(7,10); ctx.lineTo(1,19); ctx.stroke(); ctx.restore();
-  ctx.restore();
+function drw(){
+  ctx.clearRect(0,0,340,340);ctx.fillStyle='#495057';ctx.fillRect(0,12,340,8);ctx.strokeStyle='#343a40';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cw.x,16);ctx.lineTo(cw.x,cw.y);ctx.stroke();
+  for(let a of caps){ctx.beginPath();ctx.arc(a.x,a.y,a.r,0,Math.PI);ctx.fillStyle='#495057';ctx.fill();ctx.beginPath();ctx.arc(a.x,a.y,a.r,Math.PI,Math.PI*2);ctx.fillStyle=a.col;ctx.fill();ctx.strokeStyle='#343a40';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(a.x,a.y,a.r,0,Math.PI*2);ctx.moveTo(a.x-a.r,a.y);ctx.lineTo(a.x+a.r,a.y);ctx.stroke()}
+  ctx.save();ctx.translate(cw.x,cw.y);ctx.fillStyle='#343a40';ctx.fillRect(-10,-6,20,12);let sp=cw.op*.45;ctx.strokeStyle='#495057';ctx.lineWidth=3.5;ctx.lineCap='round';
+  ctx.save();ctx.translate(-7,5);ctx.rotate(sp);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-7,10);ctx.lineTo(-1,19);ctx.stroke();ctx.restore();
+  ctx.save();ctx.translate(7,5);ctx.rotate(-sp);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(7,10);ctx.lineTo(1,19);ctx.stroke();ctx.restore();ctx.restore()
 }
-
-function loop() { update(); draw(); requestAnimationFrame(loop); }
-
-rEl.onclick = resetGame;
-bEl.onclick = () => { if (claw.st === 0) { addF(-3); claw.st = 1; claw.op = 1; bEl.disabled = true; } };
-
-let drag = false;
-function joy(x) {
-  let r = jEl.getBoundingClientRect();
-  let dx = Math.max(-24, Math.min(24, x - (r.left + r.width / 2)));
-  sEl.style.transform = 'translateX(' + dx + 'px)';
-  dir = dx / 24;
-}
-function stop() { drag = false; sEl.style.transform = 'translateX(0)'; dir = 0; }
-
-jEl.onmousedown = e => { drag = true; joy(e.clientX); };
-window.onmousemove = e => { if (drag) joy(e.clientX); };
-window.onmouseup = stop;
-jEl.ontouchstart = e => { e.preventDefault(); drag = true; joy(e.touches[0].clientX); };
-window.ontouchmove = e => { if (drag) joy(e.touches[0].clientX); };
-window.ontouchend = stop;
-
-mbEl.onclick = () => {
-  if (!openState) {
-    openState = true;
-    // 꽝 40%, 15열매 25%, 20열매 18%, 25열매 15%, 50열매 2%
-    let r = Math.random() * 100;
-    let w = r < 40 ? 0 : r < 65 ? 15 : r < 83 ? 20 : r < 98 ? 25 : 50;
-    if (w === 0) { ciEl.textContent = '💨'; mtEl.textContent = '꽝!'; mdEl.textContent = '다음 기회에!'; }
-    else { ciEl.textContent = '🍒'; mtEl.textContent = w + ' 열매 당첨!'; mdEl.textContent = w + ' 열매를 얻었습니다.'; addF(w); }
-    mbEl.textContent = '확인';
-  } else { mEl.classList.remove('show'); }
-};
-
-init();
-loop();
+function loop(){upd();drw();requestAnimationFrame(loop)}
+rE.onclick=rst;bE.onclick=()=>{iA();if(cw.st===0){addF(-4);cw.st=1;cw.op=1;bE.disabled=1}};
+function joy(x){let r=jE.getBoundingClientRect(),dx=Math.max(-24,Math.min(24,x-(r.left+r.width/2)));sE.style.transform='translateX('+dx+'px)';dir=dx/24}
+function stp(){drag=0;sE.style.transform='translateX(0)';dir=0}
+jE.onmousedown=e=>{iA();drag=1;joy(e.clientX)};window.onmousemove=e=>{if(drag)joy(e.clientX)};window.onmouseup=stp;
+jE.ontouchstart=e=>{e.preventDefault();iA();drag=1;joy(e.touches[0].clientX)};window.ontouchmove=e=>{if(drag)joy(e.touches[0].clientX)};window.ontouchend=stp;
+mbE.onclick=()=>{if(!opS){opS=1;let r=Math.random()*100,w=r<40?0:r<65?15:r<83?20:r<98?25:50;if(!w){ciE.textContent='💩';mtE.textContent='꽝!';mdE.textContent='뿌직... 다음 기회에!';fart()}else{ciE.textContent='🍒';mtE.textContent=w+' 열매 당첨!';mdE.textContent=w+' 열매를 얻었습니다.';addF(w)}mbE.textContent='확인'}else mE.classList.remove('show')};
+init();loop();
 </script>
 </body>
 </html>
